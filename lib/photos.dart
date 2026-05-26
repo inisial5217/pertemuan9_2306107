@@ -24,7 +24,8 @@ class _PhotosScreenState extends State<PhotosScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Daftar Foto'),
+        title: const Text('Galeri Album Foto'), 
+        centerTitle: true,
       ),
       body: _buildBody(provider),
     );
@@ -36,38 +37,85 @@ class _PhotosScreenState extends State<PhotosScreen> {
     }
 
     if (provider.errorMessage.isNotEmpty) {
-      return Center(child: Text(provider.errorMessage));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          key: const Key('error_message'),
+          child: Text(provider.errorMessage, style: const TextStyle(color: Colors.red)),
+        ),
+      );
     }
 
     if (provider.photos.isEmpty) {
-      return const Center(child: Text('Kosong'));
+      return const Center(child: Text('Tidak ada foto yang tersedia.'));
     }
 
-    return ListView.builder(
+    return GridView.builder(
+      padding: const EdgeInsets.all(10),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,          
+        crossAxisSpacing: 10,       
+        mainAxisSpacing: 10,        
+        childAspectRatio: 0.8,      
+      ),
       itemCount: provider.photos.length,
       itemBuilder: (context, index) {
         final photo = provider.photos[index];
+        
         return Card(
-          margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: ListTile(
-            leading: ClipRRect(
-              borderRadius: BorderRadius.circular(5),
-              child: Image.network(
-                photo.thumbnailUrl,
-                width: 50,
-                height: 50,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Icon(Icons.image_not_supported, size: 50);
-                },
+          elevation: 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12), 
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Bagian Gambar
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                  ),
+                  child: Image.network(
+                    // PERUBAHAN: Memakai Lorem Picsum dinamis berbasis ID agar gambar berbeda-beda dan bebas CORS
+                    'https://picsum.photos/id/${photo.photoId}/200/300', 
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    // Menambahkan loading builder agar transisi memuat gambar terlihat halus
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return const Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Center(child: Icon(Icons.broken_image, size: 40, color: Colors.grey));
+                    },
+                  ),
+                ),
               ),
-            ),
-            title: Text(
-              photo.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text('ID: ${photo.id}'),
+              // Bagian Teks Judul dan ID
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      photo.photoTitle, 
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Kode ID: ${photo.photoId}', 
+                      style: TextStyle(color: Colors.grey[600], fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         );
       },

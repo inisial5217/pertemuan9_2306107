@@ -5,11 +5,13 @@ import 'providers/photo_provider.dart';
 import 'photos.dart';
 
 void main() {
-  runApp(const MyApp());
+  // Mengubah inisialisasi kelas utama sesuai nama baru
+  runApp(const FotoApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+// Mengubah nama kelas dari MyApp menjadi FotoApp
+class FotoApp extends StatelessWidget {
+  const FotoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +21,15 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => PhotoProvider()),
       ],
       child: MaterialApp(
-        title: 'Tugas Praktikum',
+        // PERUBAHAN 1: Mengubah Judul Aplikasi
+        title: 'Aplikasi Galeri Foto',
+        
+        // PERUBAHAN 2: Mengubah Warna Tema Utama menjadi Teal (Hijau Toska)
         theme: ThemeData(
-          primarySwatch: Colors.blue,
+          primarySwatch: Colors.teal,
+          useMaterial3: false, // Menjaga konsistensi komponen lama jika diperlukan
         ),
+        
         home: const PhotosScreen(),
       ),
     );
